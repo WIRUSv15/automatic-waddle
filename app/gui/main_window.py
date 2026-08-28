@@ -6,6 +6,7 @@ from PyQt6.QtWidgets import (QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
                              QTabWidget, QLabel, QPushButton, QTextEdit, QFileDialog)
 from PyQt6.QtCore import Qt, QSize
 from PyQt6.QtGui import QIcon, QFont
+from app.gui.tabs.reasoning_tab import AdvancedReasoningTab
 from app.gui.tabs.chat_tab import ChatTab
 from app.gui.tabs.image_tab import ImageTab
 from app.gui.tabs.text_tab import TextTab
@@ -36,22 +37,24 @@ class MainWindow(QMainWindow):
         self.tabs = QTabWidget()
         
         # Add tabs
+        self.reasoning_tab = AdvancedReasoningTab()
         self.chat_tab = ChatTab()
         self.image_tab = ImageTab()
         self.text_tab = TextTab()
         self.data_tab = DataTab()
         self.automation_tab = AutomationTab()
         
+        self.tabs.addTab(self.reasoning_tab, "🧠 Deep Reasoning")
         self.tabs.addTab(self.chat_tab, "💬 Chat")
-        self.tabs.addTab(self.image_tab, "🖼️ Image Processing")
-        self.tabs.addTab(self.text_tab, "📝 Text Analysis")
-        self.tabs.addTab(self.data_tab, "📊 Data Analysis")
+        self.tabs.addTab(self.image_tab, "🖼️ Images")
+        self.tabs.addTab(self.text_tab, "📝 Text")
+        self.tabs.addTab(self.data_tab, "📊 Data")
         self.tabs.addTab(self.automation_tab, "⚙️ Automation")
         
         layout.addWidget(self.tabs)
         
         # Create status bar
-        self.statusBar().showMessage("Ready")
+        self.statusBar().showMessage("Advanced AI Engine Ready")
         
         # Apply stylesheet
         self.apply_stylesheet()
