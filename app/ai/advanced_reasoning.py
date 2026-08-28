@@ -11,6 +11,7 @@ from typing import List, Dict
 import hashlib
 import json
 from datetime import datetime
+from app.ai.content_generators import ContentGenerator, MusicGenerator, ImageGenerator, VideoGenerator
 
 
 class AdvancedWebScraper:
@@ -191,11 +192,65 @@ class DeepReasoningEngine:
 
 
 class AdvancedAI:
-    """Główny AI z głębokim rozumowaniem"""
+    """Główny AI z głębokim rozumowaniem + generowanie contentu"""
     
     def __init__(self):
-        self.reasoning = DeepReasoningEngine()
+        self.scraper = AdvancedWebScraper()
+        self.reasoning = DeepReasoningEngine(self.scraper)
+        self.content_gen = ContentGenerator()
+        self.music_gen = MusicGenerator()
+        self.image_gen = ImageGenerator()
+        self.video_gen = VideoGenerator()
         self.conversation_history = []
+    
+    def analyze_deeply(self, question: str) -> str:
+        """
+        GŁÓWNA METODA - Analizuj pytanie głęboko
+        Łączy reasoning + knowledge
+        """
+        try:
+            analysis = self.reasoning.analyze_deeply(question)
+            
+            response = f"""
+🧠 ZAAWANSOWANA ANALIZA:
+
+{analysis['synthesis']}
+
+📋 Weryfikacja:
+• Ufność: {analysis['verification']['confidence']*100:.0f}%
+• Źródła: {analysis['verification']['sources_used']}
+• Timestamp: {analysis['verification']['timestamp']}
+"""
+            
+            self.conversation_history.append({
+                'question': question,
+                'timestamp': datetime.now().isoformat(),
+                'response': response
+            })
+            
+            return response.strip()
+        except Exception as e:
+            return f"❌ Błąd analizy: {str(e)}"
+    
+    def generate_music(self, prompt: str, style: str = "pop", duration: int = 30) -> Dict:
+        """Generuj muzykę z prompta (Suno-like)"""
+        return self.music_gen.generate_from_prompt(prompt, style, duration)
+    
+    def generate_image(self, prompt: str, style: str = "realistic") -> Dict:
+        """Generuj obraz z prompta (DALL-E-like)"""
+        return self.image_gen.generate_image(prompt, style)
+    
+    def generate_video(self, prompt: str, style: str = "realistic", duration: int = 10) -> Dict:
+        """Generuj wideo z prompta (text-to-video)"""
+        return self.video_gen.generate_video(prompt, style, duration)
+    
+    def generate_content(self, concept: str, with_music: bool = True, 
+                        with_images: bool = True, with_video: bool = True) -> Dict:
+        """
+        Generuj kompletny content: muzyka + grafiki + wideo
+        (All-in-one - jak Suno + DALL-E + Runway)
+        """
+        return self.content_gen.generate_complete_content(concept, with_music, with_images, with_video)
     
     def think_deeply(self, question: str) -> str:
         """
