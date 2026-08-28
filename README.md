@@ -1,175 +1,180 @@
-# Advanced Local AI Desktop Application
+# 🤖 Advanced Local AI Desktop Application
 
-Zaawansowany program AI z interfejsem graficznym (GUI) **działający 100% offline** na Twoim komputerze. Brak żadnych API - wszystko zainstalowane lokalnie.
+Zaawansowany program AI z interfejsem graficznym (GUI) **działający 100% offline** na Twoim komputerze. 
+Brak żadnych API - wszystko zainstalowane lokalnie.
 
-## Funkcjonalności
+**➡️ [QUICK START (5 min)](QUICKSTART.md)**
 
-✅ **Chat AI (Mistral/Neural Chat)** - Bez żadnych ograniczeń bezpieczeństwa  
+---
+
+## ✨ Funkcjonalności
+
+✅ **Chat AI (Mistral/Neural Chat)** - Bez ograniczeń bezpieczeństwa  
 ✅ **Przetwarzanie obrazów** - Detekcja twarzy, filtry, transformacje  
 ✅ **Analiza tekstu** - Sentyment, streszczanie, słowa kluczowe  
 ✅ **Analiza danych** - Statystyki, korelacje, anomalie  
-✅ **Automatyzacja zadań** - Wykonywanie poleceń, skrypty wsadowe  
-✅ **100% Offline** - Bez internetu, bez API, brak logów
+✅ **Automatyzacja** - Poleceń systemowych, skrypty wsadowe  
 
-## Wymagania
+**🔒 100% Offline** - Bez internetu, bez API, brak logów
+
+---
+
+## 📋 Wymagania
 
 - Python 3.9+
-- Ollama (dla lokalnego LLM)
-- 8GB RAM minimum (16GB zalecane)
+- Ollama (lokalny LLM)
+- 8GB RAM (16GB+ zalecane)
 - Windows/Linux/macOS
 
-## 🚀 Szybka instalacja
+---
 
-### Krok 1: Zainstaluj Ollama
+## 🏃 Instalacja (30 sekund)
 
-**Windows/macOS/Linux:**
-Pobierz z: https://ollama.ai
+### Windows PowerShell
+```powershell
+# 1. Pobierz: https://ollama.ai i zainstaluj
+# 2. ollama pull mistral
+# 3. pip install -r requirements.txt
+# 4. python main.py
+```
 
-Zainstaluj normalnie klikając instalator.
+### Linux/macOS
+```bash
+# 1. Pobierz: https://ollama.ai i zainstaluj
+# 2. ollama pull mistral
+# 3. pip3 install -r requirements.txt
+# 4. python3 main.py
+```
 
-### Krok 2: Ściągnij model AI
+**Pełna instrukcja: [INSTALL.md](INSTALL.md)**
 
-Otwórz terminal/PowerShell i uruchom:
+---
+
+## 📦 Modele AI
+
+| Model | Rozmiar | Szybkość | Jakość |
+|-------|---------|----------|--------|
+| **orca-mini** | 1.2GB | ⭐⭐⭐⭐⭐ | ⭐⭐ |
+| **neural-chat** | 3GB | ⭐⭐⭐⭐ | ⭐⭐⭐ |
+| **mistral** (recom.) | 4.1GB | ⭐⭐⭐ | ⭐⭐⭐⭐ |
+| **llama2** | 7GB | ⭐⭐ | ⭐⭐⭐⭐⭐ |
 
 ```bash
-ollama pull mistral
+ollama pull neural-chat  # Zamiast mistral
 ```
 
-Inne dostępne modele:
-- `neural-chat` - Szybszy, leższy (3GB)
-- `llama2` - Silny model (7GB)
-- `orca-mini` - Mały model (1.2GB)
+---
 
-### Krok 3: Zainstaluj Python i zależności
-
-```bash
-# 1. Zainstaluj Python 3.9+ z https://www.python.org
-#    Zaznacz "Add Python to PATH"
-
-# 2. Przejdź do folderu projektu
-cd C:\Users\kiler\PycharmProjects\copilot-worktrees\automatic-waddle\wirusv15-glowing-couscous
-
-# 3. Zainstaluj wymagane biblioteki
-pip install -r requirements.txt
-```
-
-### Krok 4: Uruchom aplikację
-
-**Terminal 1** - Uruchom Ollama:
-```bash
-ollama serve
-```
-(Powinien się uruchomić automatycznie na Windows/macOS, na Linuxie uruchom ręcznie)
-
-**Terminal 2** - Uruchom aplikację AI:
-```bash
-python main.py
-```
-
-## 📊 Struktura projektu
+## 📁 Struktura
 
 ```
-.
-├── main.py                 # Punkt wejścia
-├── config.py              # Konfiguracja (model, host)
-├── requirements.txt       # Zależności Python
-├── README.md             # Ten plik
-├── app/
-│   ├── ai/               # Moduły AI
-│   │   ├── chat_engine.py        # Ollama LLM
-│   │   ├── image_processor.py    # CV
-│   │   ├── text_analyzer.py      # NLP
-│   │   ├── data_analyzer.py      # Data Science
-│   │   └── automation.py         # Tasks
-│   └── gui/              # Interfejs PyQt6
-│       ├── main_window.py
-│       └── tabs/
-│           ├── chat_tab.py       # 🔥 Ollama Chat
-│           ├── image_tab.py
-│           ├── text_tab.py
-│           ├── data_tab.py
-│           └── automation_tab.py
+app/
+├── ai/
+│   ├── chat_engine.py        # 🤖 Ollama LLM
+│   ├── image_processor.py    # 📸 Computer Vision
+│   ├── text_analyzer.py      # 📝 NLP
+│   ├── data_analyzer.py      # 📊 Data Science
+│   └── automation.py         # ⚙️  Task Automation
+└── gui/
+    ├── main_window.py
+    └── tabs/
+        ├── chat_tab.py       # Główna zakładka
+        ├── image_tab.py
+        ├── text_tab.py
+        ├── data_tab.py
+        └── automation_tab.py
+
+config.py                      # Konfiguracja (model, host)
+helpers.py                     # OllamaClient, utilities
+main.py                        # Punkt wejścia
+quickstart.py                  # Uruchomienie z checks
 ```
 
-## 💻 Jak konfigurować?
+---
+
+## ⚙️ Konfiguracja
 
 Edit `config.py`:
 
 ```python
 # Zmień model
-LOCAL_MODEL = "mistral"  # neural-chat, llama2, orca-mini
+LOCAL_MODEL = "mistral"       # neural-chat, llama2, orca-mini
 
-# Zmień port (jeśli Ollama słucha na innym porcie)
+# Zmień host (jeśli Ollama na innym porcie)
 OLLAMA_HOST = "http://localhost:11434"
 
-# Temperatura odpowiedzi (0-100, wyżej = bardziej kreatywna)
+# Temperatura (0-1, wyżej = bardziej kreatywna)
 MODEL_TEMPERATURE = 0.7
 ```
 
-## 🎮 Jak korzystać?
+---
 
-1. **Chat tab** - Rozmowy z lokalnym AI
-   - Przełączaj między modelami
-   - Kontroluj temperaturę
-   - Historia konwersacji
+## 🎮 Użytkowanie
 
-2. **Image Processing** - Przetwarzanie obrazów
-   - Wczytaj zdjęcie
-   - Detekcja twarzy
-   - Filtry i transformacje
+### Chat
+- Rozmowy z lokalnym AI
+- Przełączanie między modelami
+- Kontrola temperatury
+- Historia konwersacji
 
-3. **Text Analysis** - Analiza tekstu
-   - Sentyment
-   - Streszczanie
-   - Ekstrakcja słów kluczowych
+### Przetwarzanie obrazów
+- Wczytywanie zdjęć
+- Detekcja twarzy
+- Filtry (blur, grayscale, etc.)
+- Transformacje
 
-4. **Data Analysis** - Analiza danych
-   - Wczytaj CSV
-   - Statystyki
-   - Korelacje
+### Analiza tekstu
+- Analiza sentymentu
+- Streszczanie
+- Ekstrakcja słów kluczowych
+- Statystyki
 
-5. **Automation** - Automatyzacja
-   - Poleceń systemowych
-   - Skrypty wsadowe
-   - Historia zadań
+### Analiza danych
+- Import CSV
+- Statystyki opisowe
+- Macierz korelacji
+- Detekcja anomalii
 
-## 🔧 Troubleshooting
+### Automatyzacja
+- Wykonywanie poleceń
+- Tworzenie skryptów
+- Historia zadań
 
-### "Ollama is not running"
-- Otwórz terminal
-- `ollama serve`
+---
 
-### Model nie ładuje się
-- Sprawdź czy model jest pobrany: `ollama list`
-- Jeśli nie ma: `ollama pull mistral`
+## 🆘 Problemy?
 
-### Aplikacja działa wolno
-- Użyj mniejszego modelu (neural-chat, orca-mini)
-- Zmniejsz MAX_TOKENS w config.py
+| Problem | Rozwiązanie |
+|---------|------------|
+| "Ollama is not running" | `ollama serve` w innym terminalu |
+| "Model not found" | `ollama pull mistral` |
+| Port 11434 zajęty | Zmień port w config.py |
+| Aplikacja wolna | Użyj mniejszego modelu (neural-chat) |
 
-### Port 11434 zajęty
-- Zmień port w config.py
-- Lub zamknij inne aplikacje
+Pełne FAQ: [INSTALL.md](INSTALL.md)
 
-## 📚 Modele AI
+---
 
-| Model | Rozmiar | Szybkość | Jakość |
-|-------|---------|----------|--------|
-| orca-mini | 1.2GB | ⭐⭐⭐⭐⭐ | ⭐⭐ |
-| neural-chat | 3GB | ⭐⭐⭐⭐ | ⭐⭐⭐ |
-| mistral | 4.1GB | ⭐⭐⭐ | ⭐⭐⭐⭐ |
-| llama2 | 7GB | ⭐⭐ | ⭐⭐⭐⭐⭐ |
+## 📚 Zasoby
 
-## Licencja
+- [Ollama Official](https://ollama.ai)
+- [Mistral AI](https://mistral.ai)
+- [PyQt6 Docs](https://doc.qt.io)
+- [GitHub Repo](https://github.com/WIRUSv15/automatic-waddle)
+
+---
+
+## 📄 Licencja
 
 MIT
 
 ---
 
-**🎯 Uwagi:**
-- ✅ 100% Offline - brak połączenia z internetem
-- ✅ Brak logów - prywatne
+**🎯 Kluczowe cechy:**
+- ✅ 100% offline - brak połączenia z internetem
+- ✅ Brak logów - całkowita prywatność
 - ✅ Brak ograniczeń - odpowiada na wszystko
 - ✅ Bezpłatne - open source
+- ✅ Łatwe do instalacji - jeden skrypt
 
-**Enjoy! 🚀**
+**Zacznij już teraz! 🚀** → [QUICKSTART.md](QUICKSTART.md)
