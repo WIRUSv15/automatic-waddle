@@ -195,8 +195,7 @@ class AdvancedAI:
     """Główny AI z głębokim rozumowaniem + generowanie contentu"""
     
     def __init__(self):
-        self.scraper = AdvancedWebScraper()
-        self.reasoning = DeepReasoningEngine(self.scraper)
+        self.reasoning = DeepReasoningEngine()
         self.content_gen = ContentGenerator()
         self.music_gen = MusicGenerator()
         self.image_gen = ImageGenerator()
