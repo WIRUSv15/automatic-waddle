@@ -1,82 +1,113 @@
 """
-Chat interface tab with local LLM
+Chat interface with Live Web Search
+Pobiera aktualne dane z internetu przed każdą odpowiedzią
 """
 
 from PyQt6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, 
-                             QTextEdit, QPushButton, QComboBox, QLabel, QSpinBox)
+                             QTextEdit, QPushButton, QCheckBox, QLabel, QSpinBox)
 from PyQt6.QtCore import Qt, QThread, pyqtSignal
 from PyQt6.QtGui import QFont, QColor
-from app.ai.chat_engine import ChatEngine
+from app.ai.online_chat import get_chat_engine
 
 
 class ChatWorker(QThread):
     response_ready = pyqtSignal(str)
+    search_results = pyqtSignal(str)
     
-    def __init__(self, engine, message):
+    def __init__(self, engine, message, use_search):
         super().__init__()
         self.engine = engine
         self.message = message
+        self.use_search = use_search
     
     def run(self):
-        response = self.engine.chat(self.message)
+        response = self.engine.chat(self.message, use_web_search=self.use_search)
         self.response_ready.emit(response)
+        
+        # Emituj wyniki wyszukiwania
+        results = self.engine.get_last_search_results()
+        if results:
+            results_text = "🔍 ŹRÓDŁA:\n"
+            for i, result in enumerate(results, 1):
+                results_text += f"{i}. {result.get('title', 'N/A')}\n"
+                results_text += f"   {result.get('link', 'N/A')}\n"
+            self.search_results.emit(results_text)
 
 
 class ChatTab(QWidget):
     
     def __init__(self):
         super().__init__()
-        self.engine = ChatEngine()
+        self.engine = get_chat_engine()
         self.init_ui()
-        self.update_status()
 
     def init_ui(self):
         """Initialize chat interface"""
         layout = QVBoxLayout()
         
-        # Status and model selector
-        status_layout = QHBoxLayout()
+        # Header
+        header_label = QLabel("🤖 AI Assistant with Live Internet Access")
+        header_font = QFont()
+        header_font.setBold(True)
+        header_font.setPointSize(12)
+        header_label.setFont(header_font)
+        layout.addWidget(header_label)
         
-        # Connection status
-        self.status_label = QLabel("🔴 Connecting...")
-        status_font = QFont()
-        status_font.setBold(True)
-        self.status_label.setFont(status_font)
-        status_layout.addWidget(self.status_label)
+        # Options
+        options_layout = QHBoxLayout()
         
-        # Model selector
-        status_layout.addWidget(QLabel("Model:"))
-        self.model_combo = QComboBox()
-        self.model_combo.addItems(self.engine.get_available_models())
-        self.model_combo.currentTextChanged.connect(self.change_model)
-        status_layout.addWidget(self.model_combo)
+        # Web search toggle
+        self.search_checkbox = QCheckBox("🔍 Enable Web Search (get latest data)")
+        self.search_checkbox.setChecked(True)
+        options_layout.addWidget(self.search_checkbox)
         
-        # Temperature control
-        status_layout.addWidget(QLabel("Temperature:"))
-        self.temp_spin = QSpinBox()
-        self.temp_spin.setRange(0, 100)
-        self.temp_spin.setValue(70)
-        self.temp_spin.setSuffix("%")
-        status_layout.addWidget(self.temp_spin)
-        
-        status_layout.addStretch()
-        layout.addLayout(status_layout)
+        options_layout.addStretch()
+        layout.addLayout(options_layout)
         
         # Chat display
         self.chat_display = QTextEdit()
         self.chat_display.setReadOnly(True)
+        self.chat_display.setStyleSheet("""
+            QTextEdit {
+                background-color: #2d2d2d;
+                color: #ffffff;
+                border: 1px solid #3d3d3d;
+                padding: 10px;
+                border-radius: 3px;
+            }
+        """)
         layout.addWidget(self.chat_display)
+        
+        # Sources display
+        self.sources_display = QTextEdit()
+        self.sources_display.setReadOnly(True)
+        self.sources_display.setMaximumHeight(100)
+        self.sources_display.setPlaceholderText("Sources from web search will appear here...")
+        layout.addWidget(self.sources_display)
         
         # Input area
         input_layout = QHBoxLayout()
         self.input_field = QTextEdit()
         self.input_field.setMaximumHeight(80)
-        self.input_field.setPlaceholderText("Type your message... (Shift+Enter for new line, Enter to send)")
+        self.input_field.setPlaceholderText("Ask anything... (Enter to send)")
         input_layout.addWidget(self.input_field)
         
         # Send button
         send_btn = QPushButton("Send")
-        send_btn.setMinimumWidth(80)
+        send_btn.setMinimumWidth(100)
+        send_btn.setStyleSheet("""
+            QPushButton {
+                background-color: #0078d4;
+                color: white;
+                border: none;
+                padding: 10px;
+                border-radius: 3px;
+                font-weight: bold;
+            }
+            QPushButton:hover {
+                background-color: #106ebe;
+            }
+        """)
         send_btn.clicked.connect(self.send_message)
         input_layout.addWidget(send_btn)
         
@@ -84,35 +115,19 @@ class ChatTab(QWidget):
         
         # Control buttons
         control_layout = QHBoxLayout()
-        clear_btn = QPushButton("Clear History")
-        clear_btn.clicked.connect(self.clear_history)
+        clear_btn = QPushButton("Clear Chat")
+        clear_btn.clicked.connect(self.clear_chat)
         control_layout.addWidget(clear_btn)
-        
-        refresh_btn = QPushButton("Check Connection")
-        refresh_btn.clicked.connect(self.update_status)
-        control_layout.addWidget(refresh_btn)
         
         control_layout.addStretch()
         layout.addLayout(control_layout)
         
         self.setLayout(layout)
         self.input_field.setFocus()
-
-    def update_status(self):
-        """Update connection status"""
-        if self.engine.check_connection():
-            self.status_label.setText("🟢 Ollama Connected")
-            self.status_label.setStyleSheet("color: #00d000;")
-        else:
-            self.status_label.setText("🔴 Ollama Offline")
-            self.status_label.setStyleSheet("color: #ff0000;")
-
-    def change_model(self, model_name):
-        """Change the active model"""
-        if model_name and self.engine.set_model(model_name):
-            self.chat_display.append(f"<b style='color:#ffaa00'>📝 Switched to model: {model_name}</b>")
-        elif model_name:
-            self.chat_display.append(f"<b style='color:#ff0000'>❌ Could not load model: {model_name}</b>")
+        
+        # Initial message
+        self.chat_display.append("<b style='color:#00d000'>✅ Connected to Internet AI</b>")
+        self.chat_display.append("<b style='color:#ffaa00'>📡 Ready to answer with latest data</b>\n")
 
     def send_message(self):
         """Send message to AI"""
@@ -120,29 +135,43 @@ class ChatTab(QWidget):
         if not message:
             return
         
-        if not self.engine.is_connected:
-            self.chat_display.append("<b style='color:#ff0000'>❌ Error: Ollama is not running</b>")
-            return
-        
         # Display user message
         self.chat_display.append(f"<b style='color:#0078d4'>You:</b> {message}")
         self.input_field.clear()
         self.input_field.setEnabled(False)
         
+        # Add loading indicator
+        self.chat_display.append("<b style='color:#ffaa00'>⏳ AI is thinking (may search web)...</b>")
+        
         # Get AI response
-        self.worker = ChatWorker(self.engine, message)
+        use_search = self.search_checkbox.isChecked()
+        self.worker = ChatWorker(self.engine, message, use_search)
         self.worker.response_ready.connect(self.display_response)
+        self.worker.search_results.connect(self.display_sources)
         self.worker.start()
 
     def display_response(self, response):
         """Display AI response"""
+        # Usuń loading message
+        text = self.chat_display.toPlainText()
+        if "⏳ AI is thinking" in text:
+            self.chat_display.clear()
+            # Odbuduj chat bez loading message
+            lines = text.split('\n')[:-1]
+            for line in lines:
+                self.chat_display.append(line)
+        
         self.chat_display.append(f"<b style='color:#00d000'>AI:</b> {response}")
         self.input_field.setEnabled(True)
         self.input_field.setFocus()
 
-    def clear_history(self):
+    def display_sources(self, sources_text):
+        """Display web search sources"""
+        self.sources_display.setText(sources_text)
+
+    def clear_chat(self):
         """Clear chat history"""
         self.chat_display.clear()
+        self.sources_display.clear()
         self.engine.clear_history()
-        self.chat_display.append("<b style='color:#ffaa00'>📝 Chat history cleared</b>")
-
+        self.chat_display.append("<b style='color:#ffaa00'>📝 Chat cleared</b>")

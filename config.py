@@ -1,5 +1,6 @@
 """
-Configuration settings for Local AI application
+Configuration for Standalone AI App with Internet
+Uses HuggingFace Free API + Live Web Search
 """
 
 import os
@@ -7,34 +8,37 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-# Local LLM Configuration
-LOCAL_MODEL = "mistral"  # mistral, neural-chat, llama2, orca-mini
-OLLAMA_HOST = "http://localhost:11434"
-MODEL_TEMPERATURE = 0.7
-MAX_TOKENS = 2048
+# ===== AI Configuration =====
+# HuggingFace Free API (no key needed, public models)
+AI_MODEL = "gpt2"  # Dostępne modele na HF
+HUGGINGFACE_API_URL = "https://api-inference.huggingface.co/models"
 
-# Application Settings
-APP_NAME = "Advanced Local AI Assistant"
-APP_VERSION = "2.0.0"
+# Alternatywnie - możesz wstawić swój API key do .env
+HUGGINGFACE_KEY = os.getenv('HUGGINGFACE_KEY', '')  # Optional
+
+# ===== Web Search =====
+ENABLE_WEB_SEARCH = True  # Pobiera aktualne dane z internetu
+SEARCH_ENGINE = "duckduckgo"  # Darmowy, bez klucza
+
+# ===== Application Settings =====
+APP_NAME = "AI Assistant Pro"
+APP_VERSION = "3.0.0"
 MAX_TEXT_LENGTH = 100000
-MAX_IMAGE_SIZE = 50 * 1024 * 1024  # 50MB
+MAX_IMAGE_SIZE = 50 * 1024 * 1024
 
-# Embedding Model (for vector search)
-EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
-
-# UI Settings
+# ===== UI Settings =====
 WINDOW_WIDTH = 1200
 WINDOW_HEIGHT = 800
 THEME = "dark"
 
-# Feature Flags
+# ===== Features =====
 ENABLE_IMAGE_PROCESSING = True
 ENABLE_DATA_ANALYSIS = True
 ENABLE_AUTOMATION = True
 ENABLE_CHAT = True
-ENABLE_RAG = True  # Retrieval Augmented Generation
+ENABLE_WEB_SEARCH = True  # 🔥 Pobiera aktualne dane
 
-# Cache Settings
-CACHE_EMBEDDINGS = True
-VECTOR_DB_PATH = "./vector_db"
+# ===== Request Settings =====
+REQUEST_TIMEOUT = 30  # seconds
+SEARCH_RESULTS_COUNT = 5  # Liczba wyników wyszukiwania
 
